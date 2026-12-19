@@ -1,207 +1,381 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Brighton Christmas Pub Crawl 2026</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 20px;
-            background: linear-gradient(135deg, #165B33 0%, #C41E3A 100%);
-            color: white;
-        }
-        .container {
-            background: white;
-            color: #333;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-        h1 {
-            color: #C41E3A;
-            text-align: center;
-            font-size: 2em;
-            margin-bottom: 10px;
-        }
-        h2 {
-            color: #165B33;
-            text-align: center;
-            font-size: 1.5em;
-            margin-top: 0;
-        }
-        .map-button {
-            display: block;
-            background: #165B33;
-            color: white;
-            text-decoration: none;
-            padding: 20px 30px;
-            border-radius: 10px;
-            text-align: center;
-            font-size: 1.2em;
-            font-weight: bold;
-            margin: 30px auto;
-            max-width: 400px;
-            transition: all 0.3s ease;
-        }
-        .map-button:hover {
-            background: #C41E3A;
-            transform: scale(1.05);
-        }
-        .pub-list {
-            margin-top: 30px;
-        }
-        .pub-item {
-            padding: 10px;
-            margin: 10px 0;
-            background: #f9f9f9;
-            border-left: 4px solid #FFD700;
-            border-radius: 5px;
-        }
-        .pub-item.start {
-            border-left-color: #165B33;
-            background: #e8f5e9;
-        }
-        .pub-item.finish {
-            border-left-color: #C41E3A;
-            background: #ffebee;
-        }
-        .pub-number {
-            display: inline-block;
-            background: #FFD700;
-            color: white;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            text-align: center;
-            line-height: 30px;
-            font-weight: bold;
-            margin-right: 10px;
-        }
-        .start .pub-number {
-            background: #165B33;
-        }
-        .finish .pub-number {
-            background: #C41E3A;
-        }
-        .pub-name {
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-        .pub-address {
-            color: #666;
-            font-size: 0.9em;
-            margin-top: 5px;
-        }
-        .emoji {
-            font-size: 1.5em;
-        }
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px solid #eee;
-            color: #666;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Twelve Pubs of Christmas · Brighton 2026</title>
+<style>
+  :root{
+    --red:#c41e3a; --darkred:#8f1428; --green:#0f5a35; --darkgreen:#0a3b23;
+    --gold:#ffd54f; --cream:#fff8ec; --ink:#2b1b2f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 620px at 18% -10%, #1d7a49 0%, transparent 55%),
+      radial-gradient(1000px 520px at 112% 22%, #8f1428 0%, transparent 52%),
+      linear-gradient(160deg, #0a3b23 0%, #0f5a35 46%, #6e1024 100%);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  [hidden]{display:none !important}
+
+  #snow, #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  #confetti{z-index:60}
+
+  /* string of fairy lights */
+  .lights{display:flex;justify-content:space-around;align-items:center;gap:2px;padding:10px 8px 0;position:sticky;top:0;z-index:40}
+  .bulb{width:13px;height:13px;border-radius:50%;background:currentColor;box-shadow:0 0 12px 2px currentColor;animation:blink 1.3s ease-in-out infinite}
+  .bulb:nth-child(2n){animation-delay:.35s}
+  .bulb:nth-child(3n){animation-delay:.7s}
+  .bulb:nth-child(5n){animation-delay:1s}
+  @keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.78)}}
+
+  .hero{position:relative;padding:16px 16px 10px;text-align:center;color:#fff}
+  .hero h1{margin:6px 0 4px;font-size:clamp(1.45rem,6vw,2.25rem);letter-spacing:.5px;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+  .hero .subtitle{margin:0;font-size:.96rem;opacity:.95}
+  .hero .route-meta{margin:7px 0 0;font-size:.8rem;opacity:.82}
+  .progress-wrap{max-width:520px;margin:16px auto 0}
+  .progress-track{height:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9d00);border-radius:999px;transition:width .35s ease}
+  .status{margin:8px 0 0;font-size:.9rem;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+  main{max-width:720px;margin:0 auto;padding:14px}
+  .card{background:var(--cream);border-radius:20px;padding:20px 16px 22px;box-shadow:0 22px 55px rgba(0,0,0,.38)}
+
+  .maps-btn{display:block;text-align:center;text-decoration:none;font-weight:900;letter-spacing:.03em;color:#fff;background:linear-gradient(135deg,#c41e3a,#8f1428);padding:16px 18px;border-radius:14px;box-shadow:0 8px 20px rgba(196,30,58,.35);transition:transform .15s, box-shadow .15s}
+  .maps-btn:hover{transform:translateY(-2px);box-shadow:0 13px 28px rgba(196,30,58,.48)}
+
+  .route-heading{margin:22px 0 2px;text-align:center;color:var(--green);font-size:1.35rem}
+  .route-sub{margin:0 0 14px;text-align:center;color:#9b7b54;font-size:.82rem}
+
+  .publist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .pub{display:flex;gap:13px;align-items:center;text-align:left;width:100%;background:#fff;border:2px solid #eee;border-radius:14px;padding:13px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s, border-color .15s, background .15s}
+  .pub:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .pub:active{transform:scale(.985)}
+  .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .pub-body{flex:1;min-width:0}
+  .pub-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-weight:800;font-size:1.02rem;line-height:1.2}
+  .tag{font-size:.62rem;font-weight:900;letter-spacing:.07em;padding:2px 7px;border-radius:999px;background:var(--gold);color:#5b3b00}
+  .tag.finish{background:var(--red);color:#fff}
+  .pub-address{display:block;color:#777;font-size:.84rem;margin-top:3px}
+  .pub-blurb{display:block;font-size:.82rem;color:#a15d1f;font-style:italic;margin-top:4px}
+  .tick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #ccc;background:#fff;color:transparent;display:grid;place-items:center;font-size:16px;font-weight:900;transition:background .15s, color .15s, border-color .15s}
+  .pub.done{background:#eaf7ee;border-color:#2e9e5b}
+  .pub.done .num{background:#2e9e5b}
+  .pub.done .pub-name .pname{text-decoration:line-through;color:#5f8a72}
+  .pub.done .pub-blurb{color:#6f8f7b}
+  .pub.done .tick{background:#2e9e5b;border-color:#2e9e5b;color:#fff}
+
+  .reset{margin:18px auto 0;display:block;background:none;border:1px dashed #c9b99a;color:#8a6d4b;border-radius:12px;padding:9px 15px;font-size:.8rem;cursor:pointer;transition:color .15s, border-color .15s}
+  .reset:hover{color:#5a3b2a;border-color:#8a6d4b}
+
+  footer{max-width:720px;margin:0 auto;padding:18px 22px 36px;text-align:center;color:rgba(255,255,255,.94)}
+  .footer-quip{font-size:1rem;font-weight:800;margin:0}
+  .footer-small{font-size:.8rem;opacity:.76;margin:7px 0 0}
+
+  .overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(8,26,17,.84);backdrop-filter:blur(4px);padding:20px}
+  .overlay-card{background:var(--cream);border-radius:20px;padding:30px 22px;text-align:center;max-width:400px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .overlay-card h2{margin:0 0 8px;color:var(--red);font-size:1.6rem}
+  .overlay-card p{margin:6px 0;color:#5a3b2a}
+  .close{margin-top:16px;background:var(--green);color:#fff;border:0;padding:12px 18px;border-radius:12px;font-weight:900;font-size:.95rem;cursor:pointer}
+  .close:hover{background:#0d4a2b}
+</style>
 </head>
 <body>
-    <div class="container">
-        <h1><span class="emoji">🎄</span> Brighton Christmas Pub Crawl <span class="emoji">🎅</span></h1>
-        <h2>Hanover &amp; Queen's Park Route 2026</h2>
-
-        <a href="https://www.google.com/maps/dir/16+Southover+Street,+Brighton+BN2+9UA,+UK/24+Elm+Grove,+Brighton+BN2+3DD,+UK/1+Howard+Road,+Brighton+BN2+9TP,+UK/129+Islingword+Road,+Brighton+BN2+9SH,+UK/96+Islingword+Road,+Brighton+BN2+9SJ,+UK/105+Southover+Street,+Brighton+BN2+9UA,+UK/43+Southover+Street,+Brighton+BN2+9UE,+UK/50+Southover+Street,+Brighton+BN2+9UE,+UK/58+Southover+Street,+Brighton+BN2+9UF,+UK/95+Queens+Park+Road,+Brighton+BN2+0GH,+UK/1+Windmill+Street,+Brighton+BN2+0GN,+UK/175+Queens+Park+Road,+Brighton+BN2+9ZA,+UK"
-           class="map-button" target="_blank" rel="noopener">
-            🗺️ OPEN FULL ROUTE IN GOOGLE MAPS 🗺️
-        </a>
-
-        <div class="pub-list">
-            <h3 style="color: #165B33; text-align: center;">The Complete Route:</h3>
-
-            <div class="pub-item start">
-                <span class="pub-number">1</span>
-                <span class="pub-name">The Geese (START) 🎄</span>
-                <div class="pub-address">16 Southover Street, Brighton BN2 9UA</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">2</span>
-                <span class="pub-name">Outgrown 🎅</span>
-                <div class="pub-address">24 Elm Grove, Brighton BN2 3DD</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">3</span>
-                <span class="pub-name">The Howard ⛄</span>
-                <div class="pub-address">1 Howard Road, Brighton BN2 9TP</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">4</span>
-                <span class="pub-name">Village 🎁</span>
-                <div class="pub-address">129 Islingword Road, Brighton BN2 9SH</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">5</span>
-                <span class="pub-name">The Constant Service ❄️</span>
-                <div class="pub-address">96 Islingword Road, Brighton BN2 9SJ</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">6</span>
-                <span class="pub-name">The Greys 🔔</span>
-                <div class="pub-address">105 Southover Street, Brighton BN2 9UA</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">7</span>
-                <span class="pub-name">The Dover Castle ⭐</span>
-                <div class="pub-address">43 Southover Street, Brighton BN2 9UE</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">8</span>
-                <span class="pub-name">The Sir Charles Napier 🎄</span>
-                <div class="pub-address">50 Southover Street, Brighton BN2 9UE</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">9</span>
-                <span class="pub-name">Haus on the Hill 🌟</span>
-                <div class="pub-address">58 Southover Street, Brighton BN2 9UF</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">10</span>
-                <span class="pub-name">The Independent 🎅</span>
-                <div class="pub-address">95 Queens Park Road, Brighton BN2 0GH</div>
-            </div>
-
-            <div class="pub-item">
-                <span class="pub-number">11</span>
-                <span class="pub-name">The Setting Sun ❄️</span>
-                <div class="pub-address">1 Windmill Street, Brighton BN2 0GN</div>
-            </div>
-
-            <div class="pub-item finish">
-                <span class="pub-number">12</span>
-                <span class="pub-name">Islingword Inn (FINISH) 🎁</span>
-                <div class="pub-address">175 Queens Park Road, Brighton BN2 9ZA</div>
-            </div>
-        </div>
-
-        <div class="footer">
-            <strong>🍺 Drink Responsibly • Stay Safe • Merry Christmas! 🍺</strong>
-            <p style="font-size: 0.9em; margin-top: 10px;">
-                All pubs located in Brighton's vibrant Hanover &amp; Queen's Park neighbourhoods
-            </p>
-            <p style="font-size: 0.9em; margin-top: 6px;">
-                Approx. 3.0 km walking / 38 minutes moving time • Check opening times before setting off
-            </p>
-        </div>
+  <header class="hero">
+    <div class="lights" aria-hidden="true">
+      <span class="bulb" style="color:#ff5d6c"></span>
+      <span class="bulb" style="color:#ffd54f"></span>
+      <span class="bulb" style="color:#4db6e8"></span>
+      <span class="bulb" style="color:#7ee081"></span>
+      <span class="bulb" style="color:#ffffff"></span>
+      <span class="bulb" style="color:#ff5d6c"></span>
+      <span class="bulb" style="color:#ffd54f"></span>
+      <span class="bulb" style="color:#4db6e8"></span>
+      <span class="bulb" style="color:#7ee081"></span>
+      <span class="bulb" style="color:#ffffff"></span>
+      <span class="bulb" style="color:#ff5d6c"></span>
+      <span class="bulb" style="color:#ffd54f"></span>
+      <span class="bulb" style="color:#4db6e8"></span>
+      <span class="bulb" style="color:#7ee081"></span>
     </div>
+    <h1>🎄 The Twelve Pubs of Christmas 🍻</h1>
+    <p class="subtitle">A festive stagger through Hanover &amp; Queen's Park</p>
+    <p class="route-meta">3 km · 12 pubs · tap each one as you survive it</p>
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progressbar"></div></div>
+      <p class="status" id="status">0 of 12 down. Shameful. Start at The Geese.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <a class="maps-btn" href="https://www.google.com/maps/dir/16+Southover+Street,+Brighton+BN2+9UA,+UK/24+Elm+Grove,+Brighton+BN2+3DD,+UK/1+Howard+Road,+Brighton+BN2+9TP,+UK/129+Islingword+Road,+Brighton+BN2+9SH,+UK/96+Islingword+Road,+Brighton+BN2+9SJ,+UK/105+Southover+Street,+Brighton+BN2+9UA,+UK/43+Southover+Street,+Brighton+BN2+9UE,+UK/50+Southover+Street,+Brighton+BN2+9UE,+UK/58+Southover+Street,+Brighton+BN2+9UF,+UK/95+Queens+Park+Road,+Brighton+BN2+0GH,+UK/1+Windmill+Street,+Brighton+BN2+0GN,+UK/175+Queens+Park+Road,+Brighton+BN2+9ZA,+UK" target="_blank" rel="noopener">🗺️ Set sail on Google Maps</a>
+
+      <h2 class="route-heading">The Dirty Dozen</h2>
+      <p class="route-sub">Tap a pub to tick it off. Your liver is keeping score.</p>
+      <ol class="publist" id="publist"></ol>
+      <button type="button" class="reset" id="reset">🔄 Start the night again (reset)</button>
+    </div>
+  </main>
+
+  <footer>
+    <p class="footer-quip">12 pubs. One night. Zero judgement. Tomorrow, however, is a very different story. 🍻</p>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-card">
+      <h2>🎅 YOU DID IT 🍻</h2>
+      <p>Twelve pubs. Done. You absolute legend.</p>
+      <p>Now find a kebab and a taxi — in that order. Merry Christmas. 🚕🎄</p>
+      <button type="button" class="close" id="overlay-close">Keep the party going</button>
+    </div>
+  </div>
+
+  <canvas id="snow"></canvas>
+  <canvas id="confetti"></canvas>
+
+<script>
+(function(){
+  const STORE = 'pubs2026_ticks';
+  const pubs = [
+    { n:1, name:'The Geese', tag:'START', address:'16 Southover Street, Brighton BN2 9UA', blurb:'Honk if you’re ready to ruin tomorrow.' },
+    { n:2, name:'Outgrown', address:'24 Elm Grove, Brighton BN2 3DD', blurb:'We’re all adults here. Allegedly.' },
+    { n:3, name:'The Howard', address:'1 Howard Road, Brighton BN2 9TP', blurb:'Named after a bloke. Don’t overthink it, just drink.' },
+    { n:4, name:'Village', address:'129 Islingword Road, Brighton BN2 9SH', blurb:'It takes a village to raise a hangover.' },
+    { n:5, name:'The Constant Service', address:'96 Islingword Road, Brighton BN2 9SJ', blurb:'The only thing constant here is the poor decisions.' },
+    { n:6, name:'The Greys', address:'105 Southover Street, Brighton BN2 9UA', blurb:'For when your hair’s grey and your memory’s gone.' },
+    { n:7, name:'The Dover Castle', address:'43 Southover Street, Brighton BN2 9UE', blurb:'Hold the fort. This is where it gets wobbly.' },
+    { n:8, name:'The Sir Charles Napier', address:'50 Southover Street, Brighton BN2 9UE', blurb:'Fancy name. Zero fancy pants required.' },
+    { n:9, name:'Haus on the Hill', address:'58 Southover Street, Brighton BN2 9UF', blurb:'It’s uphill. You’ve earned the next pint.' },
+    { n:10, name:'The Independent', address:'95 Queens Park Road, Brighton BN2 0GH', blurb:'Strong-minded. Weak-kneed by pint six.' },
+    { n:11, name:'The Setting Sun', address:'1 Windmill Street, Brighton BN2 0GN', blurb:'Watch the sun set. Watch your dignity follow it.' },
+    { n:12, name:'Islingword Inn', tag:'FINISH', address:'175 Queens Park Road, Brighton BN2 9ZA', blurb:'The finish line. May tomorrow have mercy on you.' }
+  ];
+
+  const msgs = {
+    0:'0 of 12 down. Shameful. Start at The Geese.',
+    1:'1 down. The night has officially begun.',
+    2:'2 down. You’re in this story now.',
+    3:'3 down. Warming up nicely.',
+    4:'4 down. A third of the way. Respect.',
+    5:'5 down. Momentum is real.',
+    6:'6 down. HALFWAY. Pace yourself, legend.',
+    7:'7 down. The wheels are wobbling.',
+    8:'8 down. Danger zone. Proceed with confidence.',
+    9:'9 down. Only three to go. Keep it together.',
+    10:'10 down. The finish line is in sight.',
+    11:'11 down. One more. Don’t you dare stop now.',
+    12:'12 down. LEGENDARY. Your liver has left the chat. 🎅🍻'
+  };
+
+  let done = [];
+  try{
+    const raw = localStorage.getItem(STORE);
+    if(raw) done = JSON.parse(raw);
+  }catch(e){}
+  if(!Array.isArray(done) || done.length !== pubs.length){
+    done = pubs.map(() => false);
+  }
+
+  const list = document.getElementById('publist');
+  const bar = document.getElementById('progressbar');
+  const statusEl = document.getElementById('status');
+  const overlay = document.getElementById('overlay');
+
+  function save(){
+    try{ localStorage.setItem(STORE, JSON.stringify(done)); }catch(e){}
+  }
+
+  function count(){
+    return done.filter(Boolean).length;
+  }
+
+  function update(){
+    const c = count();
+    bar.style.width = ((c / pubs.length) * 100) + '%';
+    statusEl.textContent = msgs[Math.min(c, pubs.length)] || '';
+    document.querySelectorAll('.pub').forEach((el, i) => {
+      el.classList.toggle('done', !!done[i]);
+      el.setAttribute('aria-pressed', done[i] ? 'true' : 'false');
+    });
+  }
+
+  function render(){
+    pubs.forEach((p, i) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pub';
+      btn.setAttribute('aria-pressed', 'false');
+      const tagHtml = p.tag
+        ? '<span class="tag' + (p.tag === 'FINISH' ? ' finish' : '') + '">' + p.tag + '</span>'
+        : '';
+      btn.innerHTML =
+        '<span class="num">' + p.n + '</span>' +
+        '<span class="pub-body">' +
+          '<span class="pub-name"><span class="pname">' + p.name + '</span>' + tagHtml + '</span>' +
+          '<span class="pub-address">' + p.address + '</span>' +
+          '<span class="pub-blurb">' + p.blurb + '</span>' +
+        '</span>' +
+        '<span class="tick">✓</span>';
+      btn.addEventListener('click', () => toggle(i, btn));
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    update();
+  }
+
+  function toggle(i, el){
+    done[i] = !done[i];
+    save();
+    update();
+    if(done[i]){
+      const r = el.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 90);
+      if(count() === pubs.length){
+        bigBang();
+        showOverlay();
+      }
+    }
+  }
+
+  function showOverlay(){
+    if(overlay.dataset.shown) return;
+    overlay.dataset.shown = '1';
+    overlay.hidden = false;
+  }
+
+  document.getElementById('overlay-close').addEventListener('click', () => {
+    overlay.hidden = true;
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    if(!confirm('Reset your progress? The pubs will be gutted.')) return;
+    done = pubs.map(() => false);
+    save();
+    update();
+    overlay.hidden = true;
+    delete overlay.dataset.shown;
+  });
+
+  /* ---- confetti ---- */
+  const cv = document.getElementById('confetti');
+  const cx = cv.getContext('2d');
+  const COLORS = ['#c41e3a','#0f5a35','#ffd54f','#ffffff','#ff9d00','#4db6e8','#ff6f91'];
+  let parts = [];
+  function fitCanvas(c, k){
+    c.width = innerWidth;
+    c.height = innerHeight;
+    k.setTransform(1,0,0,1,0,0);
+  }
+  fitCanvas(cv, cx);
+  addEventListener('resize', () => fitCanvas(cv, cx));
+
+  function spawn(x, y, n, speed){
+    for(let i = 0; i < n; i++){
+      const a = Math.random() * Math.PI * 2;
+      const v = (3 + Math.random() * 5) * (speed || 1);
+      parts.push({
+        x, y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 2 * Math.random(),
+        g: .08 + Math.random() * .06,
+        age: 0,
+        life: 140 + Math.random() * 100,
+        size: 9 + Math.random() * 9,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - .5) * .3,
+        shape: Math.random() < .5 ? 'rect' : 'circle'
+      });
+    }
+  }
+
+  function burst(x, y, n){
+    spawn(x, y, n, 1);
+  }
+
+  function bigBang(){
+    const step = innerWidth / 8;
+    for(let k = 0; k < 8; k++){
+      setTimeout(() => spawn((k + .5) * step, innerHeight * .25, 40, 1.2), k * 120);
+    }
+    setTimeout(() => spawn(innerWidth / 2, innerHeight * .5, 130, 1.4), 950);
+  }
+
+  function confettiFrame(){
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => p.age < p.life);
+    for(const p of parts){
+      p.age++; p.vy += p.g; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      cx.save();
+      cx.translate(p.x, p.y);
+      cx.rotate(p.rot);
+      cx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+      cx.fillStyle = p.color;
+      if(p.shape === 'rect'){
+        cx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * .6);
+      }else{
+        cx.beginPath();
+        cx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        cx.fill();
+      }
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(confettiFrame);
+  }
+  requestAnimationFrame(confettiFrame);
+
+  /* ---- gentle snow ---- */
+  const sv = document.getElementById('snow');
+  const sx = sv.getContext('2d');
+  let flakes = [];
+  function snowResize(){
+    sv.width = innerWidth;
+    sv.height = innerHeight;
+    sx.setTransform(1,0,0,1,0,0);
+    flakes = [];
+    for(let i = 0; i < 60; i++){
+      flakes.push({
+        x: Math.random() * sv.width,
+        y: Math.random() * sv.height,
+        r: .5 + Math.random() * 2,
+        s: .3 + Math.random() * .9,
+        o: .25 + Math.random() * .5
+      });
+    }
+  }
+  snowResize();
+  addEventListener('resize', snowResize);
+
+  function snowFrame(){
+    sx.clearRect(0, 0, sv.width, sv.height);
+    for(const f of flakes){
+      f.y += f.s;
+      f.x += Math.sin((f.y / 40) + (f.x / 50)) * .3;
+      if(f.y > sv.height){
+        f.y = -5;
+        f.x = Math.random() * sv.width;
+      }
+      sx.globalAlpha = f.o;
+      sx.fillStyle = '#ffffff';
+      sx.beginPath();
+      sx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      sx.fill();
+    }
+    sx.globalAlpha = 1;
+    requestAnimationFrame(snowFrame);
+  }
+  requestAnimationFrame(snowFrame);
+
+  render();
+})();
+</script>
 </body>
 </html>
